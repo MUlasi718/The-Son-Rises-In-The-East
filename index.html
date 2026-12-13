@@ -1,12 +1,37 @@
 <!DOCTYPE html>
-<!-- Build: 15 Sub-Levels & 5 Skill-Driven Area Bosses -->
+<!-- Latest Build (Ready to Rename & Upload as index.html): 15 Acts, 5 Bosses, Live Global Leaderboard & Mobile Fit -->
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>The Son Rises In The East — 16-Bit Platformer</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231b2345'/%3E%3Ccircle cx='8' cy='9' r='5' fill='%23ffe28a'/%3E%3Crect y='12' width='16' height='4' fill='%23c85a3b'/%3E%3C/svg%3E" />
-  <meta name="description" content="A heartfelt 16-bit pixel-art platformer journeying North from Atlanta to Brooklyn with developmental milestone abilities, companion power-ups, and replayable East Coast stages." />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#141824" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Son Rises East" />
+  <meta name="description" content="A heartfelt 16-bit East Coast platformer journeying North from Atlanta to Brooklyn across 15 acts, 5 skill-driven bosses, chiptune music, and companion power-ups." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="The Son Rises In The East" />
+  <meta property="og:url" content="https://mulasi718.github.io/The-Son-Rises-In-The-East/" />
+  <meta property="og:title" content="The Son Rises In The East — 16-Bit East Coast Platformer" />
+  <meta property="og:description" content="Journey North from Atlanta to Brooklyn across 15 pixel-art acts and 5 skill-driven area bosses with Taco, Popcorn, and DeMarcus!" />
+  <meta property="og:image" content="https://mulasi718.github.io/The-Son-Rises-In-The-East/og-cover.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="The Son Rises In The East — 16-Bit Platformer" />
+  <meta name="twitter:description" content="Playable 16-bit East Coast platformer with 15 acts, 5 bosses, chiptune soundtrack, and mobile touch controls." />
+  <meta name="twitter:image" content="https://mulasi718.github.io/The-Son-Rises-In-The-East/og-cover.jpg" />
+  <script>
+    // Live Real-Time Global Leaderboard (Firebase Realtime Database):
+    window.SON_RISES_CLOUD_URL =
+      window.SON_RISES_CLOUD_URL ||
+      'https://son-rise-in-the-east-default-rtdb.firebaseio.com/scores.json';
+  </script>
   <style>
 /* ==========================================================================
    The Son Rises In The East — 16-Bit SNES/GBA Retro Styling
@@ -848,7 +873,7 @@ kbd {
     font-size: 0.78rem;
   }
   #canvas-wrap {
-    min-height: 290px;
+    min-height: 334px;
   }
   .hud-pause-btn {
     top: 38px;
@@ -856,20 +881,35 @@ kbd {
     padding: 5px 8px;
     font-size: 0.64rem;
   }
+  .title-card {
+    padding: 10px 10px;
+  }
+  .subtitle-eyebrow {
+    font-size: 0.62rem;
+    margin-bottom: 4px;
+  }
   .game-logo {
-    font-size: 1.25rem;
+    font-size: 1.14rem;
   }
   .tagline {
-    margin: 6px 0 10px;
-    font-size: 0.78rem;
+    margin: 4px 0 8px;
+    font-size: 0.72rem;
   }
   .menu-buttons {
-    gap: 6px;
-    margin-bottom: 10px;
+    gap: 5px;
+    margin-bottom: 8px;
+  }
+  .menu-meta-row {
+    gap: 5px;
+    margin-bottom: 0;
   }
   .pixel-btn {
-    padding: 8px 11px;
-    font-size: 0.75rem;
+    padding: 6px 9px;
+    font-size: 0.70rem;
+  }
+  .pixel-btn.ghost {
+    padding: 5px 7px;
+    font-size: 0.62rem;
   }
   .touch-controls {
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
@@ -1020,7 +1060,8 @@ kbd {
 }
 
 .lb-profile-bar,
-.lb-friend-bar {
+.lb-friend-bar,
+.lb-cloud-bar {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1031,8 +1072,20 @@ kbd {
   margin-bottom: 8px;
 }
 
-.lb-friend-bar.hidden {
+.lb-cloud-bar {
+  border-color: #4f9e85;
+  background: #122129;
+}
+
+.lb-friend-bar.hidden,
+.lb-cloud-bar.hidden {
   display: none;
+}
+
+.pixel-btn.live-on {
+  border-color: var(--accent-mint);
+  color: #9fffe0;
+  background: #173436;
 }
 
 .lb-field {
@@ -1252,6 +1305,8 @@ kbd {
               <div class="lb-tabs" role="tablist">
                 <button id="tab-lb-story" class="pixel-btn small accent" type="button">STORY JOURNEY</button>
                 <button id="tab-lb-endless" class="pixel-btn small" type="button">ENDLESS RUN</button>
+                <button id="btn-lb-refresh" class="pixel-btn small" type="button" title="Refresh live global scores">&#8635;</button>
+                <button id="btn-lb-cloud" class="pixel-btn ghost" type="button" title="Connect a Firebase Realtime DB URL for live worldwide rankings">LIVE SERVER</button>
               </div>
             </div>
 
@@ -1266,6 +1321,12 @@ kbd {
               </label>
               <button id="btn-lb-save-profile" class="pixel-btn small" type="button">SAVE TAG</button>
               <button id="btn-lb-copy-code" class="pixel-btn small accent" type="button">COPY MY CODE</button>
+            </div>
+
+            <div id="lb-cloud-bar" class="lb-cloud-bar hidden">
+              <input id="input-lb-cloud-url" class="pixel-input grow" type="url" placeholder="Firebase RTDB URL (https://your-app-default-rtdb.firebaseio.com)" aria-label="Firebase Realtime Database URL" />
+              <button id="btn-lb-connect-cloud" class="pixel-btn small primary" type="button">CONNECT LIVE</button>
+              <button id="btn-lb-clear-cloud" class="pixel-btn ghost" type="button">LOCAL ONLY</button>
             </div>
 
             <div id="lb-friend-bar" class="lb-friend-bar hidden">
@@ -6841,26 +6902,26 @@ function drawPostcardArt(canvas, card, unlocked) {
 (function (SR) {
   "use strict";
 // ============================================================================
-// Global & Friends Leaderboard (Local + Shareable Friend Codes + Optional Cloud)
+// Global & Friends Leaderboard (Local + Friend Codes + Live Firebase RTDB Sync)
 // ============================================================================
-// Optional live cloud sync: set window.SON_RISES_CLOUD_URL (or CLOUD_ENDPOINT)
-// to any Firebase Realtime DB JSON URL (e.g. "https://your-app.firebaseio.com/scores.json")
-// to automatically sync Global & Crew scores live across browsers on GitHub Pages!
+// Live worldwide rankings work in 3 zero-backend ways:
+//   1. Hardcode window.SON_RISES_CLOUD_URL in index.html (automatic for all visitors!)
+//   2. Share a URL with ?cloud=https://your-app-default-rtdb.firebaseio.com
+//   3. Connect any Firebase Realtime Database URL via the "LIVE SERVER" button in UI
 
 const LB_STORAGE_KEY = 'son_rises_east_leaderboard_v1';
-const CLOUD_ENDPOINT = window.SON_RISES_CLOUD_URL || '';
 
-// Built-in global arcade rivals so the Global board is competitive right out of the box
+// Built-in global arcade rivals so the Global board is lively right out of the box
 const GLOBAL_RIVALS = [
-  { id: 'glb_1', name: 'BKLYN_ACE', region: 'NY', storyScore: 14250, keepsakes: 15, endlessScore: 6840, endlessDist: 492, isRival: true },
-  { id: 'glb_2', name: 'PEACHTREE', region: 'GA', storyScore: 13600, keepsakes: 15, endlessScore: 5420, endlessDist: 388, isRival: true },
-  { id: 'glb_3', name: 'KATAMARI88', region: 'JP', storyScore: 12900, keepsakes: 14, endlessScore: 7350, endlessDist: 530, isRival: true },
-  { id: 'glb_4', name: 'BUDGIEFLY', region: 'UK', storyScore: 11850, keepsakes: 13, endlessScore: 4910, endlessDist: 350, isRival: true },
-  { id: 'glb_5', name: 'DMV_METRO', region: 'DC', storyScore: 10900, keepsakes: 12, endlessScore: 4180, endlessDist: 302, isRival: true },
-  { id: 'glb_6', name: 'LIONHEAD9', region: 'CA', storyScore: 9850, keepsakes: 11, endlessScore: 5980, endlessDist: 424, isRival: true },
-  { id: 'glb_7', name: 'CRANECRAFT', region: 'PA', storyScore: 8600, keepsakes: 9, endlessScore: 3420, endlessDist: 248, isRival: true },
-  { id: 'glb_8', name: 'PIEDMONT', region: 'NC', storyScore: 6900, keepsakes: 7, endlessScore: 2650, endlessDist: 194, isRival: true },
-  { id: 'glb_9', name: 'SUNRISE_EU', region: 'FR', storyScore: 5100, keepsakes: 5, endlessScore: 1890, endlessDist: 140, isRival: true },
+  { id: 'glb_1', name: 'BKLYN_ACE', region: 'NY', storyScore: 17450, keepsakes: 15, endlessScore: 6840, endlessDist: 492, isRival: true },
+  { id: 'glb_2', name: 'PEACHTREE', region: 'GA', storyScore: 16200, keepsakes: 15, endlessScore: 5420, endlessDist: 388, isRival: true },
+  { id: 'glb_3', name: 'KATAMARI88', region: 'JP', storyScore: 14900, keepsakes: 14, endlessScore: 7350, endlessDist: 530, isRival: true },
+  { id: 'glb_4', name: 'BUDGIEFLY', region: 'UK', storyScore: 13650, keepsakes: 13, endlessScore: 4910, endlessDist: 350, isRival: true },
+  { id: 'glb_5', name: 'DMV_METRO', region: 'DC', storyScore: 12100, keepsakes: 12, endlessScore: 4180, endlessDist: 302, isRival: true },
+  { id: 'glb_6', name: 'LIONHEAD9', region: 'CA', storyScore: 10850, keepsakes: 11, endlessScore: 5980, endlessDist: 424, isRival: true },
+  { id: 'glb_7', name: 'CRANECRAFT', region: 'PA', storyScore: 9400, keepsakes: 9, endlessScore: 3420, endlessDist: 248, isRival: true },
+  { id: 'glb_8', name: 'PIEDMONT', region: 'NC', storyScore: 7500, keepsakes: 7, endlessScore: 2650, endlessDist: 194, isRival: true },
+  { id: 'glb_9', name: 'SUNRISE_EU', region: 'FR', storyScore: 5400, keepsakes: 5, endlessScore: 1890, endlessDist: 140, isRival: true },
 ];
 
 const RANK_POINTS = { S: 900, A: 600, B: 350, C: 180 };
@@ -6881,18 +6942,81 @@ function sanitizeRegion(raw) {
   return cleaned.length >= 2 ? cleaned : 'US';
 }
 
+function makeDeviceId() {
+  return 'p' + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
+}
+
+function normalizeCloudUrl(raw) {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return '';
+  let url = trimmed;
+  if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  try {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    let path = u.pathname.replace(/\/+$/, '');
+    if (!path || path === '') {
+      path = '/scores.json';
+    } else if (!path.endsWith('.json')) {
+      path = `${path}/scores.json`;
+    }
+    return `${u.origin}${path}`;
+  } catch {
+    return '';
+  }
+}
+
+function getQueryCloudUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const raw = params.get('cloud');
+    return raw ? normalizeCloudUrl(raw) : '';
+  } catch {
+    return '';
+  }
+}
+
+function sanitizeCloudEntry(raw) {
+  if (!raw || typeof raw !== 'object' || !raw.name) return null;
+  return {
+    id: String(raw.id || `cld_${raw.name}`).slice(0, 40),
+    name: sanitizeHandle(raw.name),
+    region: sanitizeRegion(raw.region || 'US'),
+    storyScore: Math.max(0, Math.min(30000, Math.round(Number(raw.storyScore) || 0))),
+    clearedCount: Math.max(0, Math.min(5, Math.round(Number(raw.clearedCount) || 0))),
+    actsCleared: Math.max(0, Math.min(15, Math.round(Number(raw.actsCleared) || 0))),
+    keepsakes: Math.max(0, Math.min(15, Math.round(Number(raw.keepsakes) || 0))),
+    endlessScore: Math.max(0, Math.min(500000, Math.round(Number(raw.endlessScore) || 0))),
+    endlessDist: Math.max(0, Math.min(50000, Math.round(Number(raw.endlessDist) || 0))),
+    updatedAt: Number(raw.updatedAt) || 0,
+    isCloud: true,
+    isYou: false,
+  };
+}
+
 class LeaderboardManager {
   constructor(saveManager) {
     this.save = saveManager;
     this.state = this._load();
     this.cloudEntries = [];
-    this.cloudStatus = CLOUD_ENDPOINT ? 'READY' : 'LOCAL + FRIEND CODES';
+    this.lastSyncAt = 0;
+
+    // If launched with ?cloud=<url>, remember it automatically
+    const qUrl = getQueryCloudUrl();
+    if (qUrl && qUrl !== this.state.cloudUrl) {
+      this.state.cloudUrl = qUrl;
+      this._persist();
+    }
+
+    this.cloudStatus = this.getCloudUrl() ? 'CLOUD READY' : 'LOCAL + FRIEND CODES';
   }
 
   _load() {
     const def = {
       handle: 'EASTKID',
       region: 'US',
+      deviceId: makeDeviceId(),
+      cloudUrl: '',
       friends: [
         { id: 'fr_demo_1', name: 'TACO_WING', region: 'GA', storyScore: 7400, keepsakes: 8, endlessScore: 2240, endlessDist: 168, addedAt: Date.now() },
         { id: 'fr_demo_2', name: 'POPCORN_FX', region: 'NY', storyScore: 9200, keepsakes: 10, endlessScore: 3150, endlessDist: 230, addedAt: Date.now() },
@@ -6905,6 +7029,8 @@ class LeaderboardManager {
       return {
         handle: sanitizeHandle(parsed.handle || def.handle),
         region: sanitizeRegion(parsed.region || def.region),
+        deviceId: String(parsed.deviceId || def.deviceId).replace(/[^a-z0-9]/gi, '').slice(0, 16) || makeDeviceId(),
+        cloudUrl: normalizeCloudUrl(parsed.cloudUrl || ''),
         friends: Array.isArray(parsed.friends) ? parsed.friends : def.friends,
       };
     } catch {
@@ -6918,6 +7044,33 @@ class LeaderboardManager {
     } catch {}
   }
 
+  getCloudUrl() {
+    return normalizeCloudUrl(this.state.cloudUrl || window.SON_RISES_CLOUD_URL || '');
+  }
+
+  isCloudConnected() {
+    return Boolean(this.getCloudUrl());
+  }
+
+  setCloudUrl(rawUrl) {
+    const trimmed = String(rawUrl || '').trim();
+    if (!trimmed) {
+      this.state.cloudUrl = '';
+      this.cloudEntries = [];
+      this.cloudStatus = this.getCloudUrl() ? 'CLOUD READY' : 'LOCAL + FRIEND CODES';
+      this._persist();
+      return { ok: true, message: 'Switched to Local + Friend Codes mode.' };
+    }
+    const normalized = normalizeCloudUrl(trimmed);
+    if (!normalized) {
+      return { ok: false, message: 'Enter a valid https:// Firebase Realtime Database URL.' };
+    }
+    this.state.cloudUrl = normalized;
+    this.cloudStatus = 'CONNECTING...';
+    this._persist();
+    return { ok: true, url: normalized, message: 'Connecting to Live Global Server...' };
+  }
+
   setProfile(handle, region) {
     this.state.handle = sanitizeHandle(handle);
     this.state.region = sanitizeRegion(region);
@@ -6929,14 +7082,20 @@ class LeaderboardManager {
     const data = this.save.data;
     let storyScore = 0;
     let clearedCount = 0;
+    let actsCleared = 0;
     let keepsakes = 0;
 
     for (let s = 1; s <= 5; s++) {
       const rec = data.stages[s];
       if (!rec) continue;
+      const subs = Array.isArray(rec.subsCleared) ? rec.subsCleared : [rec.cleared, rec.cleared, rec.cleared];
+      if (subs[0]) { actsCleared++; storyScore += 250; }
+      if (subs[1]) { actsCleared++; storyScore += 250; }
+      if (subs[2]) { actsCleared++; storyScore += 450; }
+
       if (rec.cleared) {
         clearedCount++;
-        storyScore += 1400 + (RANK_POINTS[rec.bestRank] || 0);
+        storyScore += 1200 + (RANK_POINTS[rec.bestRank] || 0);
         if (typeof rec.bestTime === 'number' && rec.bestTime > 0) {
           storyScore += Math.max(0, Math.round((110 - rec.bestTime) * 8));
         }
@@ -6950,14 +7109,15 @@ class LeaderboardManager {
     }
 
     return {
-      id: 'local_player',
+      id: `local_${this.state.deviceId}`,
       name: this.state.handle,
       region: this.state.region,
-      storyScore: Math.round(storyScore),
+      storyScore: Math.min(30000, Math.round(storyScore)),
       clearedCount,
+      actsCleared,
       keepsakes,
-      endlessScore: Math.floor(data.endlessBestScore || 0),
-      endlessDist: Math.floor(data.endlessBestDistance || 0),
+      endlessScore: Math.min(500000, Math.floor(data.endlessBestScore || 0)),
+      endlessDist: Math.min(50000, Math.floor(data.endlessBestDistance || 0)),
       isYou: true,
     };
   }
@@ -6978,10 +7138,10 @@ class LeaderboardManager {
     }
     const name = sanitizeHandle(parts[1]);
     const region = sanitizeRegion(parts[2]);
-    const storyScore = Math.max(0, Math.min(999999, parseInt(parts[3], 10) || 0));
+    const storyScore = Math.max(0, Math.min(30000, parseInt(parts[3], 10) || 0));
     const keepsakes = Math.max(0, Math.min(15, parseInt(parts[4], 10) || 0));
-    const endlessScore = Math.max(0, Math.min(999999, parseInt(parts[5], 10) || 0));
-    const endlessDist = Math.max(0, Math.min(99999, parseInt(parts[6], 10) || 0));
+    const endlessScore = Math.max(0, Math.min(500000, parseInt(parts[5], 10) || 0));
+    const endlessDist = Math.max(0, Math.min(50000, parseInt(parts[6], 10) || 0));
 
     const existing = this.state.friends.find((f) => f.name === name);
     if (existing) {
@@ -7014,44 +7174,70 @@ class LeaderboardManager {
   }
 
   async syncCloud() {
-    if (!CLOUD_ENDPOINT) return;
+    const endpoint = this.getCloudUrl();
+    if (!endpoint) {
+      this.cloudStatus = 'LOCAL + FRIEND CODES';
+      return false;
+    }
     try {
       this.cloudStatus = 'SYNCING...';
-      const resp = await fetch(CLOUD_ENDPOINT);
-      if (resp.ok) {
-        const json = await resp.json();
-        if (json && typeof json === 'object') {
-          this.cloudEntries = Object.values(json).filter((e) => e && e.name);
-        }
-        this.cloudStatus = 'CLOUD LIVE';
+      const resp = await fetch(endpoint, { cache: 'no-store' });
+      if (!resp.ok) {
+        this.cloudStatus = `SERVER ERROR (${resp.status})`;
+        return false;
       }
+      const json = await resp.json();
+      const parsed = [];
+      if (json && typeof json === 'object') {
+        Object.values(json).forEach((row) => {
+          const clean = sanitizeCloudEntry(row);
+          if (clean) parsed.push(clean);
+        });
+      }
+      this.cloudEntries = parsed;
+      this.lastSyncAt = Date.now();
+      this.cloudStatus = `● LIVE GLOBAL (${parsed.length} synced)`;
+      return true;
     } catch {
-      this.cloudStatus = 'OFFLINE (LOCAL)';
+      this.cloudStatus = 'OFFLINE (LOCAL CACHE)';
+      return false;
     }
   }
 
   async pushToCloud() {
-    if (!CLOUD_ENDPOINT) return;
+    const endpoint = this.getCloudUrl();
+    if (!endpoint) return false;
     try {
       const me = this.computePlayerEntry();
-      const targetUrl = CLOUD_ENDPOINT.replace(/\.json$/, `/${encodeURIComponent(me.name)}.json`);
-      await fetch(targetUrl, {
+      // Key by handle + anonymous deviceId so two players sharing default handle don't overwrite each other
+      const key = `${me.name}_${this.state.deviceId}`;
+      const targetUrl = endpoint.replace(/\.json$/, `/${encodeURIComponent(key)}.json`);
+      const resp = await fetch(targetUrl, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...me, isYou: false, updatedAt: Date.now() }),
       });
-    } catch {}
+      if (resp.ok) {
+        this.lastSyncAt = Date.now();
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
   }
 
   getBoard(scope = 'global', metric = 'story') {
     const me = this.computePlayerEntry();
-    const byName = new Map();
+    const byKey = new Map();
 
     const add = (entry) => {
-      const key = entry.name;
-      const prev = byName.get(key);
+      // Deduplicate self against our own cloud record by id, and rivals/friends by name
+      if (!entry.isYou && entry.id === me.id) return;
+      const key = entry.isCloud ? `${entry.name}_${entry.id}` : entry.name;
+      const prev = byKey.get(key);
       if (!prev || entry.isYou) {
-        byName.set(key, entry);
+        byKey.set(key, entry);
       }
     };
 
@@ -7065,7 +7251,7 @@ class LeaderboardManager {
       add(me);
     }
 
-    const list = Array.from(byName.values());
+    const list = Array.from(byKey.values());
     list.sort((a, b) => {
       if (metric === 'endless') {
         return (b.endlessScore - a.endlessScore) || (b.endlessDist - a.endlessDist);
@@ -8801,10 +8987,16 @@ const tabLbGlobal = document.getElementById('tab-lb-global');
 const tabLbFriends = document.getElementById('tab-lb-friends');
 const tabLbStory = document.getElementById('tab-lb-story');
 const tabLbEndless = document.getElementById('tab-lb-endless');
+const btnLbRefresh = document.getElementById('btn-lb-refresh');
+const btnLbCloud = document.getElementById('btn-lb-cloud');
 const inputLbHandle = document.getElementById('input-lb-handle');
 const inputLbRegion = document.getElementById('input-lb-region');
 const btnLbSaveProfile = document.getElementById('btn-lb-save-profile');
 const btnLbCopyCode = document.getElementById('btn-lb-copy-code');
+const lbCloudBar = document.getElementById('lb-cloud-bar');
+const inputLbCloudUrl = document.getElementById('input-lb-cloud-url');
+const btnLbConnectCloud = document.getElementById('btn-lb-connect-cloud');
+const btnLbClearCloud = document.getElementById('btn-lb-clear-cloud');
 const lbFriendBar = document.getElementById('lb-friend-bar');
 const inputLbFriendCode = document.getElementById('input-lb-friend-code');
 const btnLbAddFriend = document.getElementById('btn-lb-add-friend');
@@ -8863,6 +9055,7 @@ const tbtnAction = document.getElementById('tbtn-action');
 let guideOpen = false;
 let postcardsOpen = false;
 let leaderboardOpen = false;
+let lbCloudOpen = false;
 let lbScope = 'global';
 let lbMetric = 'story';
 let pausedByGuide = false;
@@ -8900,6 +9093,18 @@ function renderLeaderboard() {
   tabLbFriends.classList.toggle('primary', lbScope === 'friends');
   tabLbStory.classList.toggle('accent', lbMetric === 'story');
   tabLbEndless.classList.toggle('accent', lbMetric === 'endless');
+
+  const cloudOn = leaderboard.isCloudConnected();
+  if (btnLbCloud) {
+    btnLbCloud.classList.toggle('live-on', cloudOn);
+    btnLbCloud.textContent = cloudOn ? '● LIVE' : 'LIVE SERVER';
+  }
+  if (lbCloudBar) {
+    lbCloudBar.classList.toggle('hidden', !lbCloudOpen);
+    if (lbCloudOpen && inputLbCloudUrl && !inputLbCloudUrl.value) {
+      inputLbCloudUrl.value = leaderboard.getCloudUrl();
+    }
+  }
 
   lbFriendBar.classList.toggle('hidden', lbScope !== 'friends');
   inputLbHandle.value = leaderboard.state.handle;
@@ -9285,22 +9490,34 @@ btnPostcardsClose.addEventListener('click', () => {
   syncUI(engine.state, engine);
 });
 
+const refreshLiveBoard = async (pushFirst = false) => {
+  if (!leaderboard.isCloudConnected()) {
+    lbStatusMsg.textContent = `Board mode: ${leaderboard.cloudStatus}`;
+    renderLeaderboard();
+    return;
+  }
+  lbStatusMsg.textContent = 'Syncing with Live Global Server...';
+  if (pushFirst) await leaderboard.pushToCloud();
+  await leaderboard.syncCloud();
+  lbStatusMsg.textContent = `Board mode: ${leaderboard.cloudStatus}`;
+  if (leaderboardOpen) renderLeaderboard();
+};
+
 const openLeaderboard = () => {
   audio.uiClick();
   leaderboardOpen = true;
   postcardsOpen = false;
   guideOpen = false;
   lbStatusMsg.textContent = `Board mode: ${leaderboard.cloudStatus}`;
-  leaderboard.syncCloud().then(() => {
-    if (leaderboardOpen) renderLeaderboard();
-  });
   syncUI(engine.state, engine);
+  refreshLiveBoard(true);
 };
 btnLeaderboard.addEventListener('click', openLeaderboard);
 btnStageLeaderboard.addEventListener('click', openLeaderboard);
 btnLbClose.addEventListener('click', () => {
   audio.uiClick();
   leaderboardOpen = false;
+  lbCloudOpen = false;
   syncUI(engine.state, engine);
 });
 
@@ -9325,11 +9542,53 @@ tabLbEndless.addEventListener('click', () => {
   renderLeaderboard();
 });
 
+if (btnLbRefresh) {
+  btnLbRefresh.addEventListener('click', () => {
+    audio.uiClick();
+    refreshLiveBoard(true);
+  });
+}
+
+if (btnLbCloud) {
+  btnLbCloud.addEventListener('click', () => {
+    audio.uiClick();
+    lbCloudOpen = !lbCloudOpen;
+    if (lbCloudOpen && inputLbCloudUrl) {
+      inputLbCloudUrl.value = leaderboard.getCloudUrl();
+    }
+    renderLeaderboard();
+  });
+}
+
+if (btnLbConnectCloud) {
+  btnLbConnectCloud.addEventListener('click', () => {
+    audio.uiClick();
+    const res = leaderboard.setCloudUrl(inputLbCloudUrl.value);
+    lbStatusMsg.textContent = res.message;
+    if (res.ok) {
+      lbCloudOpen = false;
+      refreshLiveBoard(true);
+    }
+  });
+}
+
+if (btnLbClearCloud) {
+  btnLbClearCloud.addEventListener('click', () => {
+    audio.uiClick();
+    const res = leaderboard.setCloudUrl('');
+    if (inputLbCloudUrl) inputLbCloudUrl.value = '';
+    lbStatusMsg.textContent = res.message;
+    lbCloudOpen = false;
+    renderLeaderboard();
+  });
+}
+
 btnLbSaveProfile.addEventListener('click', () => {
   audio.uiClick();
   leaderboard.setProfile(inputLbHandle.value, inputLbRegion.value);
   lbStatusMsg.textContent = `Saved tag: ${leaderboard.state.handle} (${leaderboard.state.region})`;
   renderLeaderboard();
+  if (leaderboard.isCloudConnected()) refreshLiveBoard(false);
 });
 
 btnLbCopyCode.addEventListener('click', () => {
@@ -9665,6 +9924,18 @@ setInterval(() => {
 
 // Expose debug handle on window for clean inspection/testing
 window.__SON_RISES_GAME__ = engine;
+
+// Safe PWA Service Worker registration (enables Add-to-Home-Screen & offline play on GitHub Pages)
+if (
+  'serviceWorker' in navigator &&
+  (window.location.protocol === 'https:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1')
+) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
 
 // Boot!
 updateTouchVisibility();
